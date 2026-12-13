@@ -15,20 +15,21 @@ jobs:
 
       - name: Unzip Any Zip File
         run: |
-          ZIP_FILE=$(ls *.zip | head -n 1)
-          echo "Found zip file: $ZIP_FILE"
-          unzip -o "$ZIP_FILE"
-          # Unzip hone ke baad subfolder ke contents ko root par copy karein
-          for dir in */; do
-            if [ -f "${dir}package.json" ]; then
-              cp -r "${dir}"* .
-            fi
-          done
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1 || true)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Found zip file: $ZIP_FILE"
+            unzip -o "$ZIP_FILE"
+            for dir in */; do
+              if [ -f "${dir}package.json" ]; then
+                cp -r "${dir}"* .
+              fi
+            done
+          fi
 
-      - name: Set up Node.js 22
+      - name: Set up Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Clean & Install Dependencies
         run: |
